@@ -14,7 +14,7 @@ Unofficial, non-commercial web companion for the LOTMCraft (Lord of the Mysterie
 | `docs/` | Planning artifacts: charter, requirements, MoSCoW and business model canvas, RACI and stakeholder register, risk register, schedule, presentation |
 | `tools/` | Scripts that build the data file and regenerate the planning artifacts |
 
-The live app was generated in Lovable from the PRD and the data file. `app/` is the earlier hand-built prototype of the same design.
+The live app was generated in Lovable from the PRD and the data file; its source is in [LucasCowie/beyonder-pathway-codex](https://github.com/LucasCowie/beyonder-pathway-codex), which Lovable keeps in sync. `app/` here is the earlier hand-built prototype of the same design.
 
 ## Run the prototype
 
