@@ -79,6 +79,8 @@ Rules: a Sequence may have no abilities or passives; show "Not documented yet". 
 
 ## 9. Build prompts (send in order, one at a time)
 
+Build note: on Lovable's free plan (5 credits a day) the app was built on December 16, 2026 by sending sections 1 to 8 with prompts 1 and 2 as the first message, prompts 3 and 4 as the second, and prompts 5 and 6 as the third. Credits ran out during the polish pass in prompt 6.
+
 **Prompt 1: foundation**
 > Read the knowledge for this project. Using the attached `codex-data.json` as the only content source, set up the app shell: routing for the five routes in section 5, the persistent header and footer, and the colour and type system from section 7. Build the Home page with the pathway card grid. Other routes can be placeholders. Do not add login, a database or any feature not listed in section 4.
 
