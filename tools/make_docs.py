@@ -236,5 +236,5 @@ The vibe-coded prototype in `app/` already covers: {", ".join(r[1].lower() for r
 - Will the mod team expose ability data directly from the mod source, so the wiki is no longer the only input?
 - Does the sponsor want the site under the mod's own domain?
 """
-open(os.path.join(OUT, "07_PRD.md"), "w", encoding="utf8").write(prd)
+open(os.path.join(OUT, "PRD.md"), "w", encoding="utf8").write(prd)
 print("\n".join(sorted(os.listdir(OUT))))
