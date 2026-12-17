@@ -110,4 +110,4 @@ Build note: on Lovable's free plan (5 credits a day) the app was built on Decemb
 - The footer attribution appears on every page.
 
 ## 11. Published URL
-`[paste the Lovable published URL here]`
+https://beyonder-pathway-codex.lovable.app

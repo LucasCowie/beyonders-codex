@@ -67,7 +67,7 @@ text(s, .6, 6.05, 12, .9, ["Milestones: proposal accepted Jan 15 · MVP Feb 5 ·
 
 s = slide("The app", "Vibe-coded prototype · 1-2 min", "Live demo: search 'lightning', open Sailor, set progress to Sequence 5, compare two pathways. Replace the placeholders with the real links once published.")
 s.shapes.add_picture(os.path.join(OUT, "app_screenshot.jpg"), Inches(.6), Inches(1.8), height=Inches(5.1))
-panel(s, 7.6, 1.8, 5.13, 5.1, "Working today", [x[1] for x in REQS if x[6] == "Yes"] + ["App URL: [add after publishing]", "GitHub: [add after publishing]"], 12)
+panel(s, 7.6, 1.8, 5.13, 5.1, "Working today", [x[1] for x in REQS if x[6] == "Yes"] + ["App: beyonder-pathway-codex.lovable.app", "GitHub: [add after publishing]"], 12)
 
 s = slide("Lessons learned", "What the artifacts changed", "Close on these, then questions.")
 panel(s, .6, 1.8, 12.13, 5.0, "Insights from doing the planning", [
