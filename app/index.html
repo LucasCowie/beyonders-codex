@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beyonder's Codex — LOTMCraft companion</title>
+<style>
+:root{--bg:#12100e;--panel:#1c1916;--line:#3a332b;--ink:#e9e1d3;--dim:#a99d8a;--gold:#c9a25a;--red:#b5533c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,"Times New Roman",serif}
+header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+h1{font-size:1.4rem;margin:0;color:var(--gold);letter-spacing:.04em}
+h1 small{display:block;font-size:.75rem;color:var(--dim);letter-spacing:0}
+input,select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+button{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#q{flex:1;min-width:200px}
+main{display:grid;grid-template-columns:230px 1fr;gap:20px;padding:20px;max-width:1200px;margin:auto}
+nav button{display:block;width:100%;text-align:left;margin-bottom:6px}
+nav .mine{border-left:4px solid var(--gold)}
+h2{color:var(--gold);margin:.2em 0}h3{margin:1.2em 0 .3em;border-bottom:1px solid var(--line);padding-bottom:4px}
+h3 span{color:var(--dim);font-size:.85rem;font-weight:normal}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0}
+.card b{color:var(--gold)}.card ul{margin:.3em 0;padding-left:1.2em;color:var(--dim)}
+.tag{font-size:.7rem;border:1px solid var(--line);border-radius:10px;padding:1px 8px;color:var(--dim);margin-left:6px;white-space:nowrap}
+.tag.p{color:var(--red);border-color:var(--red)}
+.chips span{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:2px 10px;margin:2px;font-size:.85rem;color:var(--dim)}
+.locked{opacity:.45}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--gold)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+footer{color:var(--dim);font-size:.8rem;padding:20px;text-align:center;border-top:1px solid var(--line)}
+a{color:var(--gold)}
+@media(max-width:760px){main{grid-template-columns:1fr}nav{display:flex;flex-wrap:wrap;gap:6px}nav button{width:auto;margin:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Beyonder's Codex<small>Unofficial companion for the LOTMCraft mod</small></h1>
+  <input id="q" type="search" placeholder="Search every ability, e.g. lightning, teleport, dream…" aria-label="Search abilities">
+  <button id="cmp">Compare pathways</button>
+</header>
+<main>
+  <nav id="nav" aria-label="Pathways"></nav>
+  <section id="view" aria-live="polite"></section>
+</main>
+<footer>Fan-made prototype. Ability text from the <a href="https://lord-of-the-mysteries-craft.fandom.com/wiki/Pathways">LOTMCraft community wiki</a> (CC BY-SA). Not affiliated with the author or publisher of Lord of the Mysteries. Your progress is stored only in this browser.</footer>
+<script src="data.js"></script>
+<script>
+const D = window.CODEX, $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// progress = {pathway name: lowest sequence reached}; survives reloads, never leaves the browser
+let mine = {}; try { mine = JSON.parse(localStorage.getItem('codex.progress') || '{}') } catch (e) {}
+const save = () => localStorage.setItem('codex.progress', JSON.stringify(mine));
+
+function card(a, kind, extra = '') {
+  return `<div class="card"><b>${esc(a.name)}</b><span class="tag ${kind === 'passives' ? 'p' : ''}">${kind === 'passives' ? 'Passive' : 'Ability'}</span>${extra}
+    ${a.desc ? `<div>${esc(a.desc)}</div>` : ''}${a.notes.length ? `<ul>${a.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div>`;
+}
+function nav(active) {
+  $('#nav').innerHTML = D.map((p, i) => `<button data-i="${i}" class="${p.name in mine ? 'mine' : ''}" aria-pressed="${i === active}">${esc(p.name)}${p.name in mine ? ` · Seq ${mine[p.name]}` : ''}</button>`).join('');
+}
+function showPathway(i) {
+  const p = D[i]; nav(i); location.hash = encodeURIComponent(p.name);
+  const at = mine[p.name];
+  const opts = ['<option value="">Not on this pathway</option>'].concat(p.sequences.map(s => `<option value="${s.n}" ${at === s.n ? 'selected' : ''}>Sequence ${s.n}: ${esc(s.name)}</option>`));
+  $('#view').innerHTML = `<h2>${esc(p.name)} Pathway</h2>
+    <div class="chips">${p.main.map(m => `<span>${esc(m)}</span>`).join('')}</div>
+    <div class="row"><label for="prog">My progress:</label><select id="prog">${opts.join('')}</select>
+      ${at !== undefined ? `<span class="tag">${p.sequences.filter(s => s.n >= at).reduce((n, s) => n + s.abilities.length + s.passives.length, 0)} abilities unlocked</span>` : ''}</div>` +
+    p.sequences.map(s => {
+      const items = ['passives', 'abilities'].flatMap(k => s[k].map(a => card(a, k)));
+      return `<div class="${at !== undefined && s.n < at ? 'locked' : ''}"><h3>Sequence ${s.n}: ${esc(s.name)} <span>${p.spirituality[s.n] ? 'Spirituality ' + esc(p.spirituality[s.n]) : ''}</span></h3>
+        ${items.join('') || '<p class="tag">Not documented yet</p>'}</div>`;
+    }).join('');
+  $('#prog').onchange = e => { e.target.value === '' ? delete mine[p.name] : mine[p.name] = +e.target.value; save(); showPathway(i); };
+}
+function search(q) {
+  nav(-1); q = q.toLowerCase();
+  const hits = [];
+  D.forEach((p, i) => p.sequences.forEach(s => ['passives', 'abilities'].forEach(k => s[k].forEach(a => {
+    if ((a.name + ' ' + a.desc + ' ' + a.notes.join(' ')).toLowerCase().includes(q))
+      hits.push(card(a, k, `<span class="tag"><a href="#" data-i="${i}">${esc(p.name)} · Seq ${s.n} ${esc(s.name)}</a></span>`));
+  }))));
+  $('#view').innerHTML = `<h2>${hits.length} result${hits.length === 1 ? '' : 's'} for “${esc(q)}”</h2>` + hits.slice(0, 200).join('');
+}
+function compare(a = 0, b = 1) {
+  nav(-1);
+  const sel = (id, v) => `<select id="${id}" aria-label="Pathway ${id}">${D.map((p, i) => `<option value="${i}" ${i === v ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>`;
+  const cell = (p, n) => { const s = p.sequences.find(s => s.n === n); return s ? `<b>${esc(s.name)}</b><br><small>${esc(p.spirituality[n] || '')}</small><br>${s.abilities.map(x => esc(x.name)).join(', ')}` : '—'; };
+  $('#view').innerHTML = `<h2>Compare pathways</h2><div class="row">${sel('a', a)} vs ${sel('b', b)}</div>
+    <table><tr><th>Seq</th><th>${esc(D[a].name)}</th><th>${esc(D[b].name)}</th></tr>
+    ${[9,8,7,6,5,4,3,2,1,0].map(n => `<tr><td>${n}</td><td>${cell(D[a], n)}</td><td>${cell(D[b], n)}</td></tr>`).join('')}</table>`;
+  $('#a').onchange = $('#b').onchange = () => compare(+$('#a').value, +$('#b').value);
+}
+document.addEventListener('click', e => { const i = e.target.dataset.i; if (i !== undefined) { e.preventDefault(); $('#q').value = ''; showPathway(+i); } });
+$('#q').oninput = e => e.target.value.trim().length > 1 ? search(e.target.value.trim()) : showPathway(0);
+$('#cmp').onclick = () => compare();
+const start = D.findIndex(p => p.name === decodeURIComponent(location.hash.slice(1)));
+showPathway(start < 0 ? 0 : start);
+</script>
+</body>
+</html>
